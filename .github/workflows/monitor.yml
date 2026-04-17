@@ -1,0 +1,35 @@
+name: Website Monitor
+
+on:
+  workflow_dispatch:   # manual trigger only — called by Power Automate
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright
+        run: |
+          npm install playwright
+          npx playwright install chromium --with-deps
+
+      - name: Run page checks
+        run: node scripts/check.js > results.json
+
+      - name: Show results
+        if: always()
+        run: cat results.json
+
+      - name: Upload screenshots on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-screenshots
+          path: '*.png'
+          if-no-files-found: ignore
